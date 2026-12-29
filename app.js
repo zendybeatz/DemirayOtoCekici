@@ -1,6 +1,31 @@
-const menu=document.querySelector('.menu'),nav=document.querySelector('nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
-const districts=['Çankaya','Keçiören','Yenimahalle','Mamak','Altındağ','Etimesgut','Sincan','Pursaklar','Gölbaşı','Akyurt','Kahramankazan','Polatlı','Ankara Çevre Yolu'];const locationInput=document.querySelector('#location');districts.forEach(d=>{const button=document.createElement('button');button.type='button';button.textContent=d;button.addEventListener('click',()=>{document.querySelectorAll('#districts button').forEach(b=>b.classList.remove('active'));button.classList.add('active');locationInput.value=d;document.querySelector('#iletisim').scrollIntoView({behavior:'smooth'});});document.querySelector('#districts').append(button)});
-document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{document.querySelector('#service').value=a.dataset.service}));
-document.querySelector('#request').addEventListener('submit',event=>{event.preventDefault();const message=`Merhaba Demiray Oto Kurtarma, çekici talebim var.\nKonum: ${locationInput.value.trim()}\nHizmet: ${document.querySelector('#service').value}\nAraç / Açıklama: ${document.querySelector('#detail').value.trim()||'Belirtilmedi'}`;window.open('https://wa.me/905363730703?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')});
-document.querySelectorAll('.photo img').forEach(img=>{const fail=()=>img.classList.add('failed');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
-const gallery=document.querySelector('#gallery'),dialog=document.querySelector('#lightbox'),fallback=document.querySelector('#gallery-fallback');const captions=['Kırmızı SUV taşıma','Çift kabin kamyonet taşıma','Siyah otomobil taşıma','Panelvan taşıma','Gün batımında SUV taşıma','Otoyolda arazi aracı kurtarma','Otoyol kenarında otomobil kurtarma','Yüksek tavan panelvan taşıma','Platform üzerinde siyah SUV','Gece oto kurtarma','Kış günü otomobil taşıma'];let loaded=0,processed=0;captions.forEach((caption,i)=>{const path=`assets/demiray-${String(i+1).padStart(2,'0')}.webp`;const img=new Image();img.alt=caption;img.loading='eager';const item=document.createElement('button');item.type='button';item.setAttribute('aria-label',caption+' fotoğrafını büyüt');item.append(img);item.hidden=true;gallery.append(item);img.onload=()=>{loaded++;processed++;item.hidden=false};img.onerror=()=>{processed++;item.remove();if(processed===captions.length&&!loaded)fallback.hidden=false};img.src=path;item.addEventListener('click',()=>{dialog.querySelector('img').src=path;dialog.querySelector('img').alt=caption;dialog.showModal()})});dialog.querySelector('button').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+// Mobil menü
+const menu=$('.menu'),nav=$('#menu');
+const setMenu=open=>{nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç')};
+menu.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('.header'))setMenu(false)});
+
+// Alttaki arama çubuğu: ana düğmeler ekrandayken gizli
+const bar=$('.mobile-actions');
+new IntersectionObserver(([e])=>bar.classList.toggle('away',e.isIntersecting)).observe($('.hero .actions'));
+
+// İlçe ve hizmet seçimi formu doldurur
+$$('#districts button').forEach(b=>b.addEventListener('click',()=>{
+  $$('#districts button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#location').value=b.textContent;
+  if(matchMedia('(max-width:899px)').matches)$('#talep').scrollIntoView();
+}));
+$$('[data-service]').forEach(a=>a.addEventListener('click',()=>{$('#service').value=a.dataset.service}));
+$('#talep').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=`Merhaba Demiray Oto Kurtarma, çekici talebim var.\nKonum: ${$('#location').value.trim()}\nHizmet: ${$('#service').value}\nAraç / Açıklama: ${$('#detail').value.trim()||'Belirtilmedi'}`;
+  window.open('https://wa.me/905363730703?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
+});
+
+// Fotoğraf büyütme
+const box=$('#lightbox'),big=box.querySelector('img');
+$$('#gallery button').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');big.src=i.src;big.alt=i.alt;box.showModal()}));
+box.addEventListener('click',e=>{if(e.target!==big)box.close()});
