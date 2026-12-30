@@ -1,15 +1,15 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 // WhatsApp mesajı seçimlere göre hazırlanır
-let durum='Çalışmıyor',konum='';
+let durum='Çalışmıyor',konum='',hizmet='';
 function mesaj(){
   const y=$('#yer').value.trim();
-  const t=['Merhaba, çekici ihtiyacım var.','Durum: '+durum,y&&'Yer: '+y,konum&&'Konum: '+konum,'Fiyatı öğrenebilir miyim?'].filter(Boolean).join('\n');
+  const t=['Merhaba, çekici ihtiyacım var.',hizmet&&'Hizmet: '+hizmet,'Durum: '+durum,y&&'Yer: '+y,konum&&'Konum: '+konum,'Fiyatı öğrenebilir miyim?'].filter(Boolean).join('\n');
   $('#pw').href='https://wa.me/905363730703?text='+encodeURIComponent(t);
 }
 function sec(d){durum=d;$$('.opt').forEach(o=>{const on=o.textContent===d;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on)});mesaj()}
-$$('.opt').forEach(o=>o.addEventListener('click',()=>sec(o.textContent)));
-$$('[data-durum]').forEach(a=>a.addEventListener('click',()=>sec(a.dataset.durum)));
+$$('.opt').forEach(o=>o.addEventListener('click',()=>{hizmet='';sec(o.textContent)}));
+$$('[data-durum]').forEach(a=>a.addEventListener('click',()=>{hizmet=a.dataset.hizmet;sec(a.dataset.durum)}));
 $('#yer').addEventListener('input',mesaj);
 $$('#ilceler button').forEach(b=>b.addEventListener('click',()=>{$('#yer').value=b.textContent.replace(' çekici','');mesaj();$('#cagir').scrollIntoView()}));
 $('#pl').addEventListener('click',()=>{
