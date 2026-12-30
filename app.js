@@ -1,6 +1,44 @@
-const menu=document.querySelector('.menu'),nav=document.querySelector('nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
-const districts=['Çankaya','Keçiören','Yenimahalle','Mamak','Altındağ','Etimesgut','Sincan','Pursaklar','Gölbaşı','Akyurt','Kahramankazan','Polatlı','Ankara Çevre Yolu'];const locationInput=document.querySelector('#location');districts.forEach(d=>{const button=document.createElement('button');button.type='button';button.textContent=d;button.addEventListener('click',()=>{document.querySelectorAll('#districts button').forEach(b=>b.classList.remove('active'));button.classList.add('active');locationInput.value=d;document.querySelector('#iletisim').scrollIntoView({behavior:'smooth'});});document.querySelector('#districts').append(button)});
-document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{document.querySelector('#service').value=a.dataset.service}));
-document.querySelector('#request').addEventListener('submit',event=>{event.preventDefault();const message=`Merhaba Demiray Oto Kurtarma, çekici talebim var.\nKonum: ${locationInput.value.trim()}\nHizmet: ${document.querySelector('#service').value}\nAraç / Açıklama: ${document.querySelector('#detail').value.trim()||'Belirtilmedi'}`;window.open('https://wa.me/905363730703?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')});
-document.querySelectorAll('.photo img').forEach(img=>{const fail=()=>img.classList.add('failed');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
-const gallery=document.querySelector('#gallery'),dialog=document.querySelector('#lightbox'),fallback=document.querySelector('#gallery-fallback');const captions=['Kırmızı SUV taşıma','Çift kabin kamyonet taşıma','Siyah otomobil taşıma','Panelvan taşıma','Gün batımında SUV taşıma','Otoyolda arazi aracı kurtarma','Otoyol kenarında otomobil kurtarma','Yüksek tavan panelvan taşıma','Platform üzerinde siyah SUV','Gece oto kurtarma','Kış günü otomobil taşıma'];let loaded=0,processed=0;captions.forEach((caption,i)=>{const path=`assets/demiray-${String(i+1).padStart(2,'0')}.webp`;const img=new Image();img.alt=caption;img.loading='eager';const item=document.createElement('button');item.type='button';item.setAttribute('aria-label',caption+' fotoğrafını büyüt');item.append(img);item.hidden=true;gallery.append(item);img.onload=()=>{loaded++;processed++;item.hidden=false};img.onerror=()=>{processed++;item.remove();if(processed===captions.length&&!loaded)fallback.hidden=false};img.src=path;item.addEventListener('click',()=>{dialog.querySelector('img').src=path;dialog.querySelector('img').alt=caption;dialog.showModal()})});dialog.querySelector('button').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+// Menü
+const burger=$('.burger'),menu=$('#menu');
+const setMenu=o=>{menu.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')};
+burger.onclick=()=>setMenu(!menu.classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('.top')||e.target.closest('#menu a'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+// Alt çubuk: kapaktaki düğmeler görünürken gizli
+new IntersectionObserver(([e])=>$('.mbar').classList.toggle('away',e.isIntersecting)).observe($('.hero .cta'));
+
+// WhatsApp mesajı seçimlere göre canlı hazırlanır
+let harita='';
+function mesaj(){
+  const s=['Merhaba, çekici lazım.','Durum: '+$('[name=durum]:checked').value],a=$('#arac').value.trim(),y=$('#yer').value.trim();
+  if(a)s.push('Araç: '+a);
+  if(y)s.push('Yer: '+y);
+  if(harita)s.push('Konum: '+harita);
+  s.push('Fiyatı öğrenebilir miyim?');
+  const t=s.join('\n');
+  $('#mesaj').textContent=t;
+  $('#gonder').href='https://wa.me/905363730703?text='+encodeURIComponent(t);
+}
+$('#form').addEventListener('input',mesaj);
+$('#form').addEventListener('submit',e=>e.preventDefault());
+$$('[data-durum]').forEach(a=>a.addEventListener('click',()=>{$(`[name=durum][value="${a.dataset.durum}"]`).checked=true;mesaj()}));
+$$('#ilceler button').forEach(b=>b.addEventListener('click',()=>{$('#yer').value=b.textContent;mesaj();$('#talep').scrollIntoView()}));
+$('#konum').onclick=()=>{
+  const d=$('#durumyazi');
+  if(!navigator.geolocation){d.textContent="Tarayıcınız konum vermiyor. Konumu WhatsApp'tan gönderebilirsiniz.";return}
+  d.textContent='Konum alınıyor…';
+  navigator.geolocation.getCurrentPosition(p=>{harita=`https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;d.textContent='Konumunuz mesaja eklendi.';mesaj()},
+    ()=>{d.textContent="Konum alınamadı. Konumu WhatsApp'tan gönderebilirsiniz."},{enableHighAccuracy:true,timeout:15000});
+};
+mesaj();
+
+// Galeri
+const serit=$('#serit'),adim=()=>serit.children[1].offsetLeft-serit.children[0].offsetLeft;
+$('#geri').onclick=()=>serit.scrollBy({left:-adim(),behavior:'smooth'});
+$('#ileri').onclick=()=>serit.scrollBy({left:adim(),behavior:'smooth'});
+const kutu=$('#buyuk'),foto=kutu.querySelector('img');
+$$('#serit button').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');foto.src=i.src;foto.alt=i.alt;kutu.showModal()}));
+kutu.addEventListener('click',e=>{if(e.target!==foto)kutu.close()});
