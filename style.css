@@ -100,3 +100,8 @@ h1,h2,h3{text-wrap:balance}h1 em{display:block}
 @media(min-width:900px){header .w{height:98px}.brand img{width:276px}html{scroll-padding-top:150px}nav a{font-size:16px}.hcall{display:inline-flex}.hgrid{grid-template-columns:.9fr 1.1fr;gap:40px}.hero{padding:60px 0 56px}h1{font-size:62px}section{padding:72px 0}.pgrid{grid-template-columns:1.050fr .950fr;align-items:stretch}.pimg{display:block}.steps .sg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.step{margin:0;padding:24px}.cta{grid-template-columns:1fr 1fr;max-width:none}.cta .btn{padding-inline:12px}.rg{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}.rbox{max-width:none}}
 @media(min-width:900px) and (max-width:1060px){h1{font-size:50px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.bgl{display:grid;gap:26px}.bgl h2{font-size:27px}.bgl p{margin:8px 0 0;font-size:17px;line-height:1.6}
+.hero.alt .hphoto img{aspect-ratio:16/10;object-fit:cover;width:100%;height:auto}
+.blg a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid #c9ccd4;border-radius:999px;font-weight:600;text-decoration:none;color:inherit}
+@media(min-width:900px){.bgl{grid-template-columns:repeat(3,1fr);gap:36px}.hero.alt{padding:44px 0}}
